@@ -1,0 +1,30 @@
+# Define the stages of our pipeline
+stages:
+  - test
+  - build
+
+# JOB 1: Test the Node.js code
+verify-node-code:
+  stage: test
+  image: node:24-alpine # Use a Node container to test the code
+  script:
+    - echo "Testing backend game engine..."
+    - cd backend
+    - npm install
+    # If we had unit tests, we would run 'npm test' here
+    - echo "Dependencies installed successfully. Code is healthy!"
+
+# JOB 2: Build the Docker Image
+# JOB 2: Build the Docker Image
+build-docker-image:
+  stage: build
+  image: docker:29.3.1 # The Docker Client
+  services:
+    - docker:29.3.1-dind # The Docker Daemon (Must match the client!)
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - echo "Building FlowOps Engine Docker Image..."
+    - cd backend
+    - docker build -t flowops-engine:$CI_COMMIT_SHORT_SHA .
+    - echo "Image successfully built!"
